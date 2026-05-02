@@ -1,0 +1,58 @@
+services:
+  cpp_core:
+    build:
+      context: ./cpp_core
+    image: alphaengine/cpp_core:latest
+    container_name: alphaengine-core
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./data:/data
+    command:
+      - --symbol
+      - ${SYMBOL:-btcusdt}
+      - --window
+      - "200"
+      - --depth
+      - "10"
+      - --print-ms
+      - "500"
+      - --csv-out
+      - /data/ticks.csv
+
+  backtester:
+    build:
+      context: ./python
+    image: alphaengine/backtester:latest
+    container_name: alphaengine-backtester
+    depends_on:
+      - cpp_core
+    volumes:
+      - ./data:/data
+      - ./python/output:/app/output
+    command: >
+      python run_backtest.py
+      --synthetic
+      --out /app/output
+
+  notebook:
+    build:
+      context: ./python
+    image: alphaengine/backtester:latest
+    container_name: alphaengine-notebook
+    working_dir: /workspace
+    environment:
+      - JUPYTER_TOKEN=${JUPYTER_TOKEN:-alphaengine}
+      - ALPHAENGINE_TICKS=/data/ticks.csv
+      - PYTHONPATH=/workspace/python
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./:/workspace
+      - ./data:/data
+    command: >
+      jupyter notebook
+      --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+      --NotebookApp.token=${JUPYTER_TOKEN:-alphaengine}
+      --notebook-dir=/workspace/notebooks

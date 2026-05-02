@@ -1,0 +1,13 @@
+{
+  "sharpe": -1985.5165472282392,
+  "annualized_return": -584.0408828618004,
+  "annualized_vol": 0.294150599589369,
+  "max_drawdown": -0.00014999999999998348,
+  "cumulative_pnl": -0.00014999999999998348,
+  "hit_rate": 0.0,
+  "turnover": 1.0,
+  "n_trades": 1,
+  "entry_threshold": 0.5,
+  "exit_threshold": 0.1,
+  "cost_bps": 1.0
+}
